@@ -104,9 +104,26 @@ js/follow.js      follow mode: splits people across monsters, eases tilt / lean 
                   (the pose overlay is drawn in main.js from the landmarks camera.js keeps)
 js/camera.js      webcam + MediaPipe hands (pinch, wave) and pose (up to 4 people)
 js/audio.js       tiny synthesised grab / pluck / spin sounds
-assets/           the four drawings
+assets/           the four drawings + the generated run clip
+tools/            build-run-video.py — regenerates assets/monsters-run.mp4
 ```
 
 Body and hand tracking are optional and loaded on demand from a CDN (MediaPipe Tasks
 Vision); both need an internet connection the first time and the stage falls back to
 mouse/touch dragging and idle animation if they cannot load. Video frames never leave the browser — they are only painted on this page.
+
+## The run clip
+
+`assets/monsters-run.mp4` is a 15 second, 1280×720 loop: the four drawings restyled
+into monster1's palette, background keyed out, each running right → left for 3.75 s
+over black. It is generated, not hand-made:
+
+```bash
+python3 tools/build-run-video.py            # needs Pillow, numpy, ffmpeg
+python3 tools/build-run-video.py --alpha    # + a transparent VP9 WebM
+```
+
+The script follows the brief literally — for n = 1…4 it loads `monster<n>.png`, keys
+the background, colour-matches it to `monster1.png` (LAB mean/std, with a histogram
+match retry if the palette does not land close enough), then renders that monster
+crossing a transparent frame and composites it onto a black 15 s base.
